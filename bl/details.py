@@ -130,6 +130,7 @@ class QUIXLEND_OT_delete_resolution(bpy.types.Operator):
                 if (
                     download.resolutions_of([f]) == {res}
                     or download.blend_resolution(f.name, asset_id) == res
+                    or f == download.manifest_path(folder, res)
                 ):
                     f.unlink(missing_ok=True)
             if not download.resolutions_of(f for f in folder.rglob("*") if f.is_file()):

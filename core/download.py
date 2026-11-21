@@ -87,6 +87,37 @@ def resolutions_of(paths) -> set[int]:
     }
 
 
+def manifest_path(dest, res) -> Path:
+    return Path(dest) / f".manifest_{res // 1024}K.json"
+
+
+def write_manifest(dest, res, files):
+    """Record every file of a finished download and its size, so a later scan can tell a whole asset from a torn one."""
+    dest = Path(dest)
+    sizes = {str(Path(p).relative_to(dest)): Path(p).stat().st_size for p in files}
+    path = manifest_path(dest, res)
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_text(json.dumps(sizes))
+    tmp.replace(path)
+
+
+def intact(dest, res) -> bool:
+    """False when the manifest for `res` lists a file that is missing or the wrong size. No manifest (an asset from
+    before manifests, or one still downloading): nothing to judge by, so intact."""
+    path = manifest_path(dest, res)
+    try:
+        sizes = json.loads(path.read_text())
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError):
+        return False  # unreadable manifest: the download did not finish cleanly
+    dest = Path(dest)
+    try:
+        return all((dest / rel).stat().st_size == n for rel, n in sizes.items())
+    except OSError:
+        return False
+
+
 def asset_dir(library, asset) -> Path:
     """<library>/Quixlend/<type>/<id> — kept apart from Bridge's own Downloaded/ tree."""
     return Path(library) / "Quixlend" / asset["categories"][0].lower() / asset["id"]

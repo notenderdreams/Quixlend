@@ -22,8 +22,8 @@ def scan_local():
 
 
 def _scan(root):
-    """(bytes on disk, {id: {texture size: bytes}}, {id: sizes that have a built .blend}) for every asset folder."""
-    total, resolutions, built = 0, {}, {}
+    """(bytes on disk, {id: {texture size: bytes}}, {id: sizes that have a built .blend}, ids with only torn downloads)."""
+    total, resolutions, built, torn = 0, {}, {}, set()
     for folder in root.glob("*/*"):
         found = {}
         for f in (f for f in folder.rglob("*") if f.is_file()):
@@ -31,13 +31,19 @@ def _scan(root):
             total += size
             for res in download.resolutions_of([f]):
                 found[res] = found.get(res, 0) + size
+        broken = {r for r in found if not download.intact(folder, r)}
+        for res in broken:
+            del found[res]  # torn download: shows as not downloaded, and Download resumes the missing files
+            torn.add(folder.name)
         if not found:
             continue
         resolutions[folder.name] = found
         built[folder.name] = {
-            res for p in folder.glob("*.blend") if (res := download.blend_resolution(p.name, folder.name))
+            res
+            for p in folder.glob("*.blend")
+            if (res := download.blend_resolution(p.name, folder.name)) and res not in broken
         }
-    return total, resolutions, built
+    return total, resolutions, built, torn - resolutions.keys()
 
 
 def measure_library():
@@ -49,7 +55,8 @@ def measure_library():
         if error:
             state.library_bytes = None
             return
-        state.library_bytes, state.resolutions, state.built = result
+        state.library_bytes, state.resolutions, state.built, torn = result
+        state.local -= torn
 
     jobs.run(lambda: _scan(root), done)
 

@@ -549,3 +549,30 @@ class Resolutions(unittest.TestCase):
     def test_previews_and_billboards_are_not_resolutions(self):
         paths = [Path("x_2K_Albedo.jpg"), Path("x_8K_Preview.jpg"), Path("Billboards/x_4K_Albedo.png")]
         self.assertEqual(download.resolutions_of(paths), {2048})
+
+
+class Manifest(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.files = [self.dir / "a_4K_Albedo.jpg", self.dir / "sub" / "b_4K_Normal.jpg"]
+        self.files[1].parent.mkdir()
+        for f in self.files:
+            f.write_bytes(b"x" * 10)
+
+    def test_no_manifest_is_intact(self):
+        self.assertTrue(download.intact(self.dir, 4096))
+
+    def test_whole_download_is_intact(self):
+        download.write_manifest(self.dir, 4096, self.files)
+        self.assertTrue(download.intact(self.dir, 4096))
+
+    def test_missing_or_short_file_is_not_intact(self):
+        download.write_manifest(self.dir, 4096, self.files)
+        self.files[1].write_bytes(b"x")
+        self.assertFalse(download.intact(self.dir, 4096))
+        self.files[1].unlink()
+        self.assertFalse(download.intact(self.dir, 4096))
+
+    def test_damaged_manifest_is_not_intact(self):
+        download.manifest_path(self.dir, 4096).write_text("{oops")
+        self.assertFalse(download.intact(self.dir, 4096))

@@ -86,7 +86,10 @@ class QUIXLEND_OT_download(bpy.types.Operator):
                     asset_id in state.cancelling or state.speed.__setitem__(asset_id, (bps, eta))
                 ),
             )
-            return dest, download.resolution_of(files)
+            res = download.resolution_of(files)
+            if res:
+                download.write_manifest(dest, res, files)
+            return dest, res
 
         def settle(error):
             state.progress.pop(asset_id, None)
