@@ -7,7 +7,7 @@ tagline = "Search and download your Megascans assets into the Asset Browser"
 maintainer = "Nahian (notenderdreams)"
 type = "add-on"
 blender_version_min = "5.2.0"
-license = ["SPDX:MIT"]
+license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
 network = "Sign in to Quixel, search the catalog, download owned assets"
