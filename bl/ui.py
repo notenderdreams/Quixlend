@@ -8,7 +8,6 @@ import bpy.utils.previews
 
 from . import catalog, search, store
 from .account import QUIXLEND_OT_login, QUIXLEND_OT_login_open, QUIXLEND_OT_logout
-from .anti_tiling import QUIXLEND_OT_anti_tiling, QUIXLEND_PT_anti_tiling
 from .decal import HANDLERS, QUIXLEND_OT_decal_back, shutdown
 from .details import QUIXLEND_OT_delete_resolution, QUIXLEND_OT_details
 from .library import ensure_asset_library, load_owned, scan_local
@@ -17,7 +16,6 @@ from .search import QUIXLEND_OT_search, load_categories, start_search
 from .settings import QUIXLEND_OT_asset_res, QUIXLEND_OT_clean, QUIXLEND_PT_settings, QuixlendPreferences
 from .store import icons, layout_of, session, state, wm_of
 from .transfer import QUIXLEND_OT_download
-from .variation import QUIXLEND_OT_color_variation, QUIXLEND_PT_variation
 
 CLASSES = (
     QuixlendPreferences,
@@ -32,10 +30,6 @@ CLASSES = (
     QUIXLEND_OT_clean,
     QUIXLEND_OT_asset_res,
     QUIXLEND_PT_settings,
-    QUIXLEND_OT_color_variation,
-    QUIXLEND_PT_variation,
-    QUIXLEND_OT_anti_tiling,
-    QUIXLEND_PT_anti_tiling,
     QUIXLEND_OT_decal_back,
 )
 

@@ -58,7 +58,6 @@ class QUIXLEND_OT_download(bpy.types.Operator):
             jobs.redraw()
             return {"FINISHED"}
         resolution, blender = res_of(asset_id), bpy.app.binary_path
-        anti_tiling = prefs().anti_tiling
         state.progress[asset_id] = 0.0
         state.errors.pop(asset_id, None)
         stop = state.cancel[asset_id] = threading.Event()
@@ -128,7 +127,7 @@ class QUIXLEND_OT_download(bpy.types.Operator):
                     state.building.add(asset_id)
                     dest, res = result
                     got.append(res)
-                    jobs.run(lambda: build_asset(asset_id, dest, res, root, blender, anti_tiling), built)
+                    jobs.run(lambda: build_asset(asset_id, dest, res, root, blender), built)
                 finally:
                     finished()  # network part over: the next queued download starts while this one builds
 
@@ -151,15 +150,14 @@ class QUIXLEND_OT_download(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def build_asset(asset_id, dest, res, root, blender, anti_tiling):
+def build_asset(asset_id, dest, res, root, blender):
     """Build the asset's .blend from the files in `dest`, using the textures of size `res`. Runs on a worker thread."""
     thumb = HOME / "thumbs" / f"{asset_id}.jpg"  # Quixel's own catalog thumbnail
     if thumb.exists():
         shutil.copyfile(thumb, dest / "_Thumb.jpg")
     proc = subprocess.run(
         [blender, "-b", "--factory-startup", "--python", BUILD_SCRIPT, "--", str(dest), str(root)]
-        + [str(res or 0)]
-        + ([] if anti_tiling else ["--no-anti-tiling"]),
+        + [str(res or 0)],
         capture_output=True,
         text=True,
     )
@@ -177,7 +175,7 @@ def build_resolution(asset_id, res, then):
         state.errors[asset_id] = "Asset folder is missing; download it again"
         return
     state.building.add(asset_id)
-    root, blender, anti_tiling = library(), bpy.app.binary_path, prefs().anti_tiling
+    root, blender = library(), bpy.app.binary_path
     jobs.redraw()
 
     def done(_, error):
@@ -190,7 +188,7 @@ def build_resolution(asset_id, res, then):
         refresh_asset_browsers()
         then()
 
-    jobs.run(lambda: build_asset(asset_id, dest, res, root, blender, anti_tiling), done)
+    jobs.run(lambda: build_asset(asset_id, dest, res, root, blender), done)
 
 
 def cancel_download(asset_id):

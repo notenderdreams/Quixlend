@@ -163,7 +163,6 @@ if TYPE_CHECKING:
         max_columns: int
         simultaneous_downloads: int
         asset_collections: bool
-        anti_tiling: bool
         hover_preview: bool
         hover_preview_delay: float
 
