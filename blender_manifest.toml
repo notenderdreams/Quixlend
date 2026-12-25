@@ -28,4 +28,6 @@ paths_exclude_pattern = [
   "/AGENTS.md",
   "/uv.lock",
   "/assets/quixel.svg",
+  "/assets/quixlend.svg",
+  "/assets/quixlend-dark.svg",
 ]

@@ -1,4 +1,9 @@
-<h1 align="center">Quixlend</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/quixlend-dark.svg">
+    <img alt="Quixlend" src="assets/quixlend.svg" width="360">
+  </picture>
+</p>
 
 <p align="center">
   Browse your Megascans library and bring assets into Blender in one click.
