@@ -156,8 +156,17 @@ def build_asset(asset_id, dest, res, root, blender):
     if thumb.exists():
         shutil.copyfile(thumb, dest / "_Thumb.jpg")
     proc = subprocess.run(
-        [blender, "-b", "--factory-startup", "--python", BUILD_SCRIPT, "--", str(dest), str(root)]
-        + [str(res or 0)],
+        [
+            blender,
+            "-b",
+            "--factory-startup",
+            "--python",
+            BUILD_SCRIPT,
+            "--",
+            str(dest),
+            str(root),
+            str(res or 0),
+        ],
         capture_output=True,
         text=True,
     )
